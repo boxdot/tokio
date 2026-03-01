@@ -387,7 +387,10 @@ impl LocalWorkerHandle {
         let task_count = Arc::new(AtomicUsize::new(0));
         let task_count_clone = Arc::clone(&task_count);
 
-        std::thread::spawn(|| Self::run(runtime, receiver, task_count_clone));
+        std::thread::Builder::new()
+            .stack_size(16 * 1024 * 1024)
+            .spawn(|| Self::run(runtime, receiver, task_count_clone))
+            .unwrap();
 
         LocalWorkerHandle {
             runtime_handle,
